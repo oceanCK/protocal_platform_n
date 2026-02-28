@@ -1,0 +1,44 @@
+name: "JSONPlaceholder - 创建文章(POST)"
+call_type: "http"
+description: "演示 POST 请求创建新文章（模拟操作，不会真正写入）"
+
+target_config:
+  url: "https://jsonplaceholder.typicode.com/posts"
+  method: "POST"
+
+params:
+  title:
+    type: "string"
+    default: "测试文章标题"
+    description: "文章标题"
+  body:
+    type: "string"
+    default: "这是文章的正文内容，用于测试POST请求。"
+    description: "文章正文"
+  userId:
+    type: "integer"
+    default: 1
+    description: "作者用户ID"
+
+assertions:
+  - "'id' in response"
+  - "response['title'] == params['title']"
+  - "response['userId'] == params['userId']"
+
+sample_return:
+  id: 101
+  title: "测试文章标题"
+  body: "这是文章的正文内容，用于测试POST请求。"
+  userId: 1
+
+test_cases:
+  - name: "创建测试文章"
+    params:
+      title: "测试文章标题"
+      body: "这是文章的正文内容"
+      userId: 1
+  - name: "用户2的新文章"
+    params:
+      title: "用户2的文章"
+      body: "来自用户2的精彩内容"
+      userId: 2

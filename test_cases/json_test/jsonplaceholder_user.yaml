@@ -1,0 +1,44 @@
+name: "JSONPlaceholder - 用户详情"
+call_type: "http"
+description: "获取单个用户的详细信息"
+
+target_config:
+  url: "https://jsonplaceholder.typicode.com/users/{user_id}"
+  method: "GET"
+
+params:
+  user_id:
+    type: "integer"
+    default: 1
+    description: "用户ID"
+
+assertions:
+  - "'id' in response"
+  - "'name' in response"
+  - "'email' in response"
+
+sample_return:
+  id: 1
+  name: "Leanne Graham"
+  username: "Bret"
+  email: "Sincere@april.biz"
+  address:
+    street: "Kulas Light"
+    suite: "Apt. 556"
+    city: "Gwenborough"
+    zipcode: "92998-3874"
+  phone: "1-770-736-8031 x56442"
+  website: "hildegard.org"
+  company:
+    name: "Romaguera-Crona"
+
+test_cases:
+  - name: "用户1"
+    params:
+      user_id: 1
+  - name: "用户2"
+    params:
+      user_id: 2
+  - name: "用户10"
+    params:
+      user_id: 10

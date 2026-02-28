@@ -1,0 +1,8 @@
+Flask
+loguru
+PyYAML
+requests
+protobuf
+pure-protobuf
+pandas
+openpyxl

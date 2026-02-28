@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+  
+  <!-- ========== Sidebar ========== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-gamepad"></i>
+      <span>{{ title }}</span>
+    </div>
+    
+    <!-- User Login Section -->
+    <div class="user-section" style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 8px;">
+      <div id="userLoggedOut" style="display: block;">
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="usernameInput" placeholder="输入用户名登录" style="flex: 1; padding: 8px 10px; border-radius: 6px; border: none; font-size: 13px; background: rgba(255,255,255,0.1); color: white;" />
+          <button id="loginBtn" style="padding: 8px 12px; border-radius: 6px; border: none; background: #2563eb; color: white; cursor: pointer; font-size: 13px;" title="登录">
+            <i class="fa-solid fa-right-to-bracket"></i>
+          </button>
+        </div>
+      </div>
+      <div id="userLoggedIn" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-user-circle" style="font-size: 20px; color: #22c55e;"></i>
+            <span id="loggedUsername" style="font-size: 14px; font-weight: 500;"></span>
+          </div>
+          <button id="logoutBtn" style="padding: 6px 10px; border-radius: 6px; border: none; background: rgba(255,255,255,0.1); color: white; cursor: pointer; font-size: 12px;" title="退出登录">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <nav class="nav-menu">
+      <div class="nav-item active" data-tab="protocol">
+        <i class="fa-solid fa-flask"></i> 协议测试
+      </div>
+      <div class="nav-item" data-tab="doc">
+        <i class="fa-solid fa-book"></i> 协议清单
+      </div>
+      <div class="nav-item" data-tab="history">
+        <i class="fa-solid fa-clock-rotate-left"></i> 历史记录
+      </div>
+    </nav>
+    
+    <div class="sidebar-footer">
+      Powered by Protocol Platform
+    </div>
+  </aside>
+
+  <!-- ========== Main Content ========== -->
+  <main class="main-content">
+    
+    <!-- ===== Protocol Test View ===== -->
+    <section class="view-section active" id="view-protocol">
+      <div class="page-header">
+        <h1 class="page-title">协议测试</h1>
+        <p class="page-desc">选择协议并配置参数进行接口调试。</p>
+      </div>
+
+      <div class="card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <!-- 模块选择 -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="label">选择模块</label>
+            <div class="searchable-select" id="moduleSelectWrapper">
+              <input type="text" class="input searchable-select-input" id="moduleSearchInput" placeholder="搜索模块..." autocomplete="off" />
+              <i class="fa-solid fa-chevron-down searchable-select-arrow"></i>
+              <div class="searchable-select-dropdown" id="moduleDropdown"></div>
+              <input type="hidden" id="moduleSelectValue" />
+            </div>
+          </div>
+          <!-- 用例选择 -->
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="label">选择用例</label>
+            <div class="searchable-select" id="protocolSelectWrapper">
+              <input type="text" class="input searchable-select-input" id="protocolSearchInput" placeholder="请先选择模块..." disabled autocomplete="off" />
+              <i class="fa-solid fa-chevron-down searchable-select-arrow"></i>
+              <div class="searchable-select-dropdown" id="protocolDropdown"></div>
+              <input type="hidden" id="protocolSelectValue" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-cols-2">
+        <!-- Left: Input & Config -->
+        <div>
+          <div class="card">
+             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 16px;">
+                <h3 style="margin:0; font-size:16px;">请求参数</h3>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <button id="paramModeToggle" class="btn btn-secondary" style="padding:5px 10px; font-size:12px;" title="切换为原始JSON输入框模式">
+                    <i class="fa-solid fa-code"></i> 输入框模式
+                  </button>
+                  <span id="callTypeBadge" class="status-badge" style="background:#e5e7eb; color:#6b7280;">HTTP</span>
+                </div>
+             </div>
+             
+             <!-- Sub-case Selection -->
+             <div id="subCaseArea" style="display:none; margin-bottom: 20px;">
+                <label class="label">预设用例</label>
+                <div id="casePills" class="case-pills"></div>
+             </div>
+
+             <!-- Dynamic Form (表单模式) -->
+             <form id="paramForm"></form>
+             <!-- Raw Input (输入框模式, 默认隐藏) -->
+             <textarea id="paramRawInput" class="textarea" style="display:none; width:100%; min-height:200px; font-family:'Consolas','Monaco',monospace; font-size:13px; resize:vertical;" placeholder='请输入 JSON 格式参数，例如:&#10;{&#10;  "key": "value",&#10;  "count": 10&#10;}&#10;&#10;也支持直接输入字符串'></textarea>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 16px 0; font-size:16px;">高级选项</h3>
+            <div class="form-group">
+               <label class="label">调用并发数</label>
+               <input type="number" id="concurrency" class="input" value="1" min="1" max="50" />
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="withRandom" /> 
+                <span>启用随机参数 (Random Seed)</span>
+              </label>
+            </div>
+            <button id="callBtn" class="btn" style="width:100%;">
+              <i class="fa-solid fa-play" style="margin-right:8px;"></i> 发起调用
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Response -->
+        <div>
+          <div class="card">
+            <h3 style="margin:0 0 16px 0; font-size:16px;">响应结果</h3>
+            <div class="response-container">
+               <pre id="responseBox" class="response-box">等待调用...</pre>
+            </div>
+          </div>
+          
+          <div class="card">
+             <h3 style="margin:0 0 16px 0; font-size:16px;">协议说明</h3>
+             <div id="protocolDesc" style="font-size:14px; color:#4b5563; line-height:1.5;">
+               暂无说明
+             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Protocol Doc View ===== -->
+    <section class="view-section" id="view-doc">
+      <div class="page-header">
+        <h1 class="page-title">协议清单</h1>
+        <p class="page-desc">查看系统中定义的所有协议详情及其说明。</p>
+      </div>
+
+      <div class="card">
+        <table class="proto-table">
+          <thead>
+             <tr>
+               <th>ID</th>
+               <th>协议名称</th>
+               <th>类型</th>
+               <th>说明</th>
+               <th>服务器信息</th>
+             </tr>
+          </thead>
+          <tbody id="docTableBody">
+             <tr><td colspan="5">加载中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== History View ===== -->
+    <section class="view-section" id="view-history">
+      <div class="page-header">
+        <h1 class="page-title">历史记录</h1>
+        <p class="page-desc">查看所有协议测试的历史记录。</p>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="form-group" style="margin: 0;">
+              <input type="text" id="historyFilterUser" class="input" placeholder="按用户名筛选..." style="width: 200px;" />
+            </div>
+            <button id="historyRefreshBtn" class="btn btn-secondary">
+              <i class="fa-solid fa-rotate"></i> 刷新
+            </button>
+          </div>
+          <button id="historyClearBtn" class="btn" style="background: #ef4444;">
+            <i class="fa-solid fa-trash"></i> 清空所有记录
+          </button>
+        </div>
+
+        <table class="proto-table">
+          <thead>
+            <tr>
+              <th style="width: 60px;">ID</th>
+              <th style="width: 100px;">用户</th>
+              <th>协议名称</th>
+              <th>目标地址</th>
+              <th style="width: 180px;">时间</th>
+              <th style="width: 100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr><td colspan="6" style="text-align: center; color: #9ca3af;">加载中...</td></tr>
+          </tbody>
+        </table>
+
+        <div id="historyPagination" style="margin-top: 16px; display: flex; justify-content: center; gap: 8px;"></div>
+      </div>
+
+      <!-- History Detail Modal -->
+      <div id="historyDetailModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; border-radius: 12px; max-width: 900px; width: 90%; max-height: 80vh; overflow: auto; padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h3 style="margin: 0;" id="historyDetailTitle">记录详情</h3>
+            <button id="closeHistoryModal" class="btn btn-secondary" style="padding: 8px 12px;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div id="historyDetailContent"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== JavaScript 模块 (按依赖顺序加载) ========== -->
+  <script src="/static/js/components/searchable-select.js"></script>
+  <script src="/static/js/modules/auth.js"></script>
+  <script src="/static/js/modules/protocol.js"></script>
+  <script src="/static/js/modules/doc.js"></script>
+  <script src="/static/js/modules/history.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

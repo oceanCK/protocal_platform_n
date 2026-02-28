@@ -1,0 +1,35 @@
+name: "JSONPlaceholder - 文章接口"
+call_type: "http"
+description: "使用 JSONPlaceholder 公共 API 进行 HTTP 测试（免费、稳定、无需认证）"
+
+target_config:
+  url: "https://jsonplaceholder.typicode.com/posts"
+  method: "GET"
+
+params:
+  userId:
+    type: "integer"
+    default: 1
+    description: "用户ID，用于过滤该用户的文章"
+
+assertions:
+  - "isinstance(response, list)"
+  - "len(response) > 0"
+  - "response[0]['userId'] == params['userId']"
+
+sample_return:
+  - userId: 1
+    id: 1
+    title: "sunt aut facere repellat provident occaecati excepturi optio reprehenderit"
+    body: "quia et suscipit\nsuscipit recusandae consequuntur..."
+
+test_cases:
+  - name: "获取用户1的文章"
+    params:
+      userId: 1
+  - name: "获取用户2的文章"
+    params:
+      userId: 2
+  - name: "获取用户5的文章"
+    params:
+      userId: 5

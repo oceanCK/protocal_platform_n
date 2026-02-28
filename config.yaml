@@ -1,0 +1,8 @@
+app:
+  title: "协议测试平台"
+  # flask框架环境使用的密钥, 生产环境请务必更换
+  secret_key: "dev-secret-key"
+  db_path: "app.db"
+  log_file: "logs/app.log"
+  test_cases_path: "test_cases"
+  game_server: "http://game_backend.com"
